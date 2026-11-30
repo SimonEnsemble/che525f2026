@@ -27,7 +27,7 @@ def _():
 
 @app.cell
 def _():
-    # ---- Parameters (edit these) -------------------------------------------
+    # ---- Parameters (from Rorrer's book) -----------------------------------
     R = 0.326        # sphere radius [cm]
     D = 3e-7         # diffusion coefficient [cm^2/s]
     c0 = 100.0       # initial concentration [mg/cm^3]
@@ -119,6 +119,68 @@ def _(
     _ax.set_ylim(0, 1.05)
     _ax.legend()
     _ax.grid(alpha=0.3)
+    _fig.tight_layout()
+    _fig
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## cross-section of the sphere
+
+    by symmetry $c$ depends only on $r$, so a slice through the center shows the full field.
+    """)
+    return
+
+
+@app.cell
+def _(R, c0, concentration, np):
+    # Square grid over the cross-section; points outside the sphere are NaN (transparent)
+    _N_PIX = 301
+    _x = np.linspace(-R, R, _N_PIX)
+    _X, _Y = np.meshgrid(_x, _x)
+    _rho = np.sqrt(_X**2 + _Y**2)
+    _outside = _rho > R
+    _r_line = np.linspace(0, R, 400)
+
+    def disk_image(t):
+        """2D array of c(r,t) over the circular cross-section at time t [s]."""
+        if t <= 0:
+            _c_line = np.full_like(_r_line, c0)   # initial condition (avoids Gibbs at t = 0)
+        else:
+            _c_line = concentration(_r_line, t)
+        _img = np.interp(_rho, _r_line, _c_line)
+        _img[_outside] = np.nan
+        return _img
+
+    return (disk_image,)
+
+
+@app.cell
+def _(mo, times_hr):
+    time_slider = mo.ui.slider(
+        start=0, stop=max(times_hr), step=0.25, value=0,
+        label="t [hr]", show_value=True, full_width=True,
+    )
+    time_slider
+    return (time_slider,)
+
+
+@app.cell
+def _(R, c0, disk_image, fraction_released, plt, time_slider):
+    _t = time_slider.value * 3600
+    _fig, _ax = plt.subplots(figsize=(6.5, 5.5))
+    _im = _ax.imshow(disk_image(_t), extent=[-R, R, -R, R], origin="lower",
+                     cmap="viridis", vmin=0, vmax=c0)
+    _ax.add_patch(plt.Circle((0, 0), R, fill=False, color="black", lw=2))
+    _fig.colorbar(_im, ax=_ax, label="$c$ [mg/cm³]")
+
+    _released = 0.0 if _t <= 0 else fraction_released(_t)[0]
+    _ax.set_title(f"t = {time_slider.value:g} hr,  released = {100 * _released:.0f}%")
+    _ax.set_xlabel("$x$ [cm]")
+    _ax.set_ylabel("$y$ [cm]")
+    _ax.set_aspect("equal")
     _fig.tight_layout()
     _fig
     return
