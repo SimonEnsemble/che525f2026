@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.17.6"
 app = marimo.App()
 
 
@@ -51,7 +51,6 @@ def _(D, N_TERMS, R, c0, np):
         t = np.atleast_1d(t)[None, :]
         terms = np.exp(-(n * np.pi) ** 2 * D * t / R**2) / n**2
         return 1 - (6 / np.pi**2) * np.sum(terms, axis=0)
-
     return concentration, fraction_released
 
 
@@ -87,6 +86,8 @@ def _(R, c0, concentration, mpl, np, plt, r, times_hr):
     _ax.set_xlim(0, R)
     _ax.set_ylim(0, 1.05 * c0)
     _ax.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.savefig("c_of_r_t.pdf", format="pdf")
     _fig
     return
 
@@ -120,6 +121,7 @@ def _(
     _ax.legend()
     _ax.grid(alpha=0.3)
     _fig.tight_layout()
+    plt.savefig("center_conc_and_fraction_released.pdf", format="pdf")
     _fig
     return
 
@@ -153,7 +155,6 @@ def _(R, c0, concentration, np):
         _img = np.interp(_rho, _r_line, _c_line)
         _img[_outside] = np.nan
         return _img
-
     return (disk_image,)
 
 
@@ -183,6 +184,21 @@ def _(R, c0, disk_image, fraction_released, plt, time_slider):
     _ax.set_aspect("equal")
     _fig.tight_layout()
     _fig
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
     return
 
 
